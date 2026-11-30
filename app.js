@@ -126,8 +126,12 @@ btnTorch.addEventListener('click', async () => {
     const [track] = stream ? stream.getVideoTracks() : [];
     if (!track) return;
     const caps = track.getCapabilities();
-    // Alterna el estado del torch de forma simple (naive toggle)
-    const torch = !(cts.advanced && cts.advanced[0]?.torch);
+    if (!caps.torch) {
+      alert('La linterna no es compatible en este dispositivo/navegador.');
+      return;
+    }
+    // Alterna según el estado actual de la linterna
+    const torch = !track.getSettings().torch;
     await track.applyConstraints({ advanced: [{ torch }] });
   } catch (err) {
     alert('La linterna no es compatible en este dispositivo/navegador.');
@@ -221,6 +225,7 @@ btnStartRec.addEventListener('click', async () => {
     // Comienza a grabar y actualiza botones
     mediaRecorder.start();
     btnStartRec.disabled = true;           // Evita doble inicio
+    btnStopRec.disabled = false;           // Permite detener
   } catch (err) {
     alert('No se pudo iniciar el micrófono: ' + err.message);
   }
@@ -231,16 +236,10 @@ btnStopRec.addEventListener('click', () => {
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     mediaRecorder.stop();
     btnStartRec.disabled = false;
-    btnStopRec.disabled = false;
+    btnStopRec.disabled = true;
     // Detiene las pistas del stream del recorder
     mediaRecorder.stream.getTracks().forEach(t => t.stop());
   }
-});
-
-// Sincroniza estado de botones de grabación
-btnStartRec.addEventListener('click', () => {
-  btnStartRec.disabled = true;
-  btnStopRec.disabled = false;
 });
 
 // Cuando la pestaña/app pierde foco, apagamos la cámara para ahorrar recursos
@@ -253,59 +252,72 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
 }
 
-// Vibración (toggle on/off)
+// =====================================================
+// VIBRACIÓN (toggle on/off)
+// =====================================================
 let vibrando = false;                      // Estado de vibración simulada
 let vibrarInterval = null;                 // Intervalo que repite el patrón
-const btnVibrar = document.getElementById('btnVibrar');
+const btnVibrar = $('#btnVibrar');
+
+function iniciarVibracion() {
+  // Inicia vibración repetida (300ms vibra, 100ms pausa)
+  vibrando = true;
+  btnVibrar.textContent = 'Detener vibración';
+  navigator.vibrate(300);                  // primera vibración inmediata
+  vibrarInterval = setInterval(() => {
+    navigator.vibrate(300);
+  }, 400);
+}
+
+function detenerVibracion() {
+  // Detiene vibración y limpia intervalo
+  vibrando = false;
+  btnVibrar.textContent = 'Vibrar';
+  clearInterval(vibrarInterval);
+  navigator.vibrate(0);                    // apaga vibración inmediatamente
+}
 
 if (btnVibrar) {
   btnVibrar.addEventListener('click', () => {
     // Verifica soporte de la Vibration API
     if (!('vibrate' in navigator)) {
-      alert("Tu dispositivo/navegador no soporta vibración.");
+      alert('Tu dispositivo/navegador no soporta vibración.');
       return;
     }
-
-    if (!vibrando) {
-      // Inicia vibración repetida (300ms vibra, 100ms pausa)
-      vibrando = true;
-      btnVibrar.textContent = 'Detener vibración';
-      vibrarInterval = setInterval(() => {
-        navigator.vibrate([300, 100]);     // patrón corto
-      }, 400);
-    } else {
-      // Detiene vibración y limpia intervalo
-      vibrando = false;
-      btnVibrar.textContent = 'Vibrar';
-      clearInterval(vibrarInterval);
-      navigator.vibrate(0);                // apaga vibración inmediatamente
-    }
+    if (vibrando) detenerVibracion();
+    else iniciarVibracion();
   });
 }
 
-// Tono de llamada simulado (audio)
-let sonando = false;                                        // Estado de reproducción
+// =====================================================
+// TONO DE LLAMADA (audio)
+// =====================================================
+let sonando = false;                                          // Estado de reproducción
 const ringtoneAudio = new Audio('assets/old_phone_ring.mp3'); // Ruta al audio
-ringtoneAudio.loop = true;                                  // Reproducir en bucle para simular ring
+ringtoneAudio.loop = true;                                    // Bucle para simular ring
+const btnRingtone = $('#btnRingtone');
 
-const btnRingtone = document.getElementById('btnRingtone');
+function iniciarTono() {
+  // Inicia reproducción del tono y actualiza el texto del botón
+  ringtoneAudio.play()
+    .then(() => {
+      sonando = true;
+      btnRingtone.textContent = 'Detener tono';
+    })
+    .catch(err => alert('No se pudo reproducir el tono: ' + err.message));
+}
+
+function detenerTono() {
+  // Pausa y reinicia el audio, restablece el botón
+  ringtoneAudio.pause();
+  ringtoneAudio.currentTime = 0;                              // vuelve al inicio
+  sonando = false;
+  btnRingtone.textContent = 'Reproducir tono';
+}
 
 if (btnRingtone) {
   btnRingtone.addEventListener('click', () => {
-    if (!sonando) {
-      // Inicia reproducción del tono y actualiza el texto del botón
-      ringtoneAudio.play()
-        .then(() => {
-          sonando = true;
-          btnRingtone.textContent = 'Detener tono';
-        })
-        .catch(err => alert("No se pudo reproducir el tono: " + err.message));
-    } else {
-      // Pausa y reinicia el audio, restablece el botón
-      ringtoneAudio.pause();
-      ringtoneAudio.currentTime = 0;       // vuelve al inicio del audio
-      sonando = false;
-      btnRingtone.textContent = 'Reproducir tono';
-    }
+    if (sonando) detenerTono();
+    else iniciarTono();
   });
 }
