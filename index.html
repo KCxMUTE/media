@@ -1,72 +1,83 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Media PWA</title>
-
-  <meta name="theme-color" content="#c834d9">
-  <meta name="description" content="Uso de cámara, micrófono y capacidades del dispositivo">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="css/styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaPWA</title>
+    <meta name="theme-color" content="#c634d9">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-status-bar-style" content="black-translucent">
+    <meta name="description" content="PWA para capturar fotos y video">
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>Media PWA</h1>
-    <button id="btnInstall" hidden>Instalar</button>
-  </header>
+    <header>
+        <h1>MediaPWA</h1>
+        <button id="btnInstall" hidden>Instalar</button>
+    </header>
 
-  <main>
-    <!-- Cámara -->
-    <section class="card">
-      <h2>Cámara</h2>
-      <div class="controls">
-        <button id="btnStartCam">Iniciar cámara</button>
-        <button id="btnStopCam" disabled>Detener cámara</button>
-        <button id="btnFlip" disabled>Cambiar cámara</button>
-        <button id="btnTorch" disabled>Linterna</button>
-        <button id="btnShot" disabled>Tomar foto</button>
-        <select id="videoDevices" aria-label="Cámaras disponibles"></select>
-      </div>
+    <main>
+        <section class="card">
+            <h2>Camara</h2>
+            <div class="controls">
+                <select id="videoDevices"></select>
+                <button id="btnStartCam">Iniciar</button>
+                <button id="btnStopCam" disabled>Detener</button>
+                <button id="btnFlip" title="Cambiar camara" disabled>Invertir</button>
+                <button id="btnTorch" title="Linterna" disabled>Linterna</button>
+                <button id="btnShot" disabled>Foto</button>
+            </div>
 
-      <div class="media">
-        <video id="video" autoplay playsinline muted></video>
-        <canvas id="canvas" class="hidden"></canvas>
-      </div>
+            <div class="media">
+                <video id="video" autoplay playsinline></video>
+                <canvas id="canvas" class="hidden"></canvas>
+            </div>
+            <div id="photos" class="gallery"></div>
+        </section>
 
-      <div id="photos" class="gallery"></div>
-    </section>
+        <section class="card">
+            <h2>Grabacion de audio</h2>
+            <div class="controls">
+                <button id="btnStartRec">Grabar</button>
+                <button id="btnStopRec" disabled>Detener</button>
+                <span id="recStatus" aria-live="polite"></span>
+            </div>
+            <div id="audios" class="gallery"></div>
+        </section>
 
-    <!-- Audio -->
-    <section class="card">
-      <h2>Micrófono</h2>
-      <div class="controls">
-        <button id="btnStartRec">Grabar audio</button>
-        <button id="btnStopRec" disabled>Detener grabación</button>
-        <span id="recStatus"></span>
-      </div>
-      <div id="audios" class="gallery"></div>
-    </section>
+        <section class="card">
+            <h2>Vibracion</h2>
+            <div class="controls">
+                <button id="btnVibrar">Vibrar</button>
+            </div>
+        </section>
 
-    <!-- Vibración y tono -->
-    <section class="card">
-      <h2>Vibración y tono de llamada</h2>
-      <div class="controls">
-        <button id="btnVibrar">Vibrar</button>
-        <button id="btnRingtone">Reproducir tono</button>
-      </div>
-    </section>
-  </main>
+        <section class="card">
+            <h2>Tono de llamada</h2>
+            <div class="controls">
+                <button id="btnRingtone">Reproducir tono</button>
+            </div>
+        </section>
 
-  <footer>
-    <p>Media PWA · Cámara, micrófono y capacidades del dispositivo</p>
-  </footer>
+        <section class="card">
+            <h2>Compatibilidad y permisos</h2>
+            <ul>
+                <li>Se requiere HTTPS y permisos avanzados del usuario.</li>
+                <li>IOS restinge mas que Android, si una funcion no aparece es limitante del hardware.</li>
+            </ul>
+            <details>
+                <summary>Prueba rapida sin permisos persistentes.</summary>
+                <input type="file" accept="image/*;capture=camera,video/*;capture=camera,audio/*">
+            </details>
+        </section>
+    </main>
 
-  <script src="app.js"></script>
+    <footer>
+        <p>&copy; 2026 MediaPWA</p>
+    </footer>
+
+    <script src="app.js" type="module"></script>
 </body>
 </html>
-
-```
